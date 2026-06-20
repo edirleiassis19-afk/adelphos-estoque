@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Adelphos — Gestor</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f5f3;color:#1a1a1a;min-height:100vh;padding-bottom:40px}
+.header{background:#fff;border-bottom:1px solid #e5e5e3;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+.header-left{display:flex;flex-direction:column}
+.header-logo{font-size:12px;color:#888}
+.header-title{font-size:17px;font-weight:600}
+.container{max-width:600px;margin:0 auto;padding:16px}
+.card{background:#fff;border:1px solid #e5e5e3;border-radius:12px;padding:16px;margin-bottom:14px}
+.card-title{font-size:12px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px}
+label{font-size:14px;color:#555;display:block;margin-bottom:5px}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid #ddd;border-radius:8px;font-size:15px;color:#1a1a1a;background:#fff;outline:none;transition:border .2s}
+input:focus,select:focus{border-color:#185FA5}
+.btn{width:100%;padding:11px;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;transition:opacity .2s}
+.btn:active{opacity:.85}
+.btn-primary{background:#185FA5;color:#fff}
+.btn-success{background:#3B6D11;color:#fff}
+.btn-danger{background:#A32D2D;color:#fff}
+.btn-purple{background:#534AB7;color:#fff}
+.btn-sm{padding:6px 12px;width:auto;font-size:13px;border-radius:6px}
+.tabs{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.tab{flex:1;padding:9px 6px;border:1px solid #ddd;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;background:#fff;color:#888;text-align:center;min-width:70px}
+.tab.active{background:#185FA5;color:#fff;border-color:#185FA5}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600}
+.badge-pendente{background:#FAEEDA;color:#BA7517}
+.badge-andamento{background:#E6F1FB;color:#185FA5}
+.badge-enviado{background:#EDE9FE;color:#534AB7}
+.badge-confirmado{background:#EAF3DE;color:#3B6D11}
+.badge-alerta{background:#FCEBEB;color:#A32D2D}
+.sol-card{background:#fafaf8;border:1px solid #e5e5e3;border-radius:10px;padding:14px;margin-bottom:10px}
+.sol-meta{font-size:12px;color:#888;margin-top:3px}
+.status-btns{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.status-btn{padding:6px 12px;border-radius:6px;border:1px solid #ddd;font-size:12px;font-weight:500;cursor:pointer;background:#fff;color:#555}
+.status-btn.active-pendente{background:#FAEEDA;color:#BA7517;border-color:#BA7517}
+.status-btn.active-andamento{background:#E6F1FB;color:#185FA5;border-color:#185FA5}
+.status-btn.active-enviado{background:#EDE9FE;color:#534AB7;border-color:#534AB7}
+.status-btn.active-confirmado{background:#EAF3DE;color:#3B6D11;border-color:#3B6D11}
+.metric-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
+.metric{background:#fff;border:1px solid #e5e5e3;border-radius:10px;padding:14px}
+.metric-label{font-size:12px;color:#888;margin-bottom:4px}
+.metric-val{font-size:26px;font-weight:600}
+.item-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #f0f0ee}
+.item-row:last-child{border-bottom:none}
+.alerta-low{color:#A32D2D;font-weight:600}
+.filtros{display:flex;gap:8px;margin-bottom:12px}
+.filtros select{font-size:13px}
+.login-box{max-width:360px;margin:80px auto;padding:0 20px}
+.login-box h2{font-size:22px;font-weight:600;margin-bottom:6px}
+.login-box p{font-size:14px;color:#888;margin-bottom:24px}
+.gap{display:flex;flex-direction:column;gap:10px}
+.edit-row{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #f5f5f3}
+.edit-row:last-child{border-bottom:none}
+.edit-row input{flex:1}
+.del-btn{width:32px;height:32px;border:1px solid #fcc;border-radius:6px;background:#fff8f8;color:#A32D2D;font-size:16px;cursor:pointer;flex-shrink:0}
+.add-row{display:flex;gap:8px;margin-top:10px}
+.add-row input{flex:1}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:12px 20px;border-radius:10px;font-size:14px;font-weight:500;z-index:999;min-width:220px;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.12)}
+.toast-ok{background:#EAF3DE;color:#3B6D11}
+.toast-err{background:#FCEBEB;color:#A32D2D}
+.notif-dot{display:inline-block;width:8px;height:8px;background:#E24B4A;border-radius:50%;margin-left:4px;vertical-align:middle}
+hr{border:none;border-top:1px solid #f0f0ee;margin:12px 0}
+.confirm-info{background:#EDE9FE;border:1px solid #AFA9EC;border-radius:8px;padding:10px 12px;font-size:13px;color:#3C3489;margin-top:8px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div id="toast" class="toast" style="display:none"></div>
+
+<script>
+const STORAGE_KEY='adelphos_v2';
+const CONTRATOS_KEY='adelphos_contratos';
+const ITENS_KEY='adelphos_itens';
+
+const CONTRATOS_DEFAULT=['Ultra Ceilândia','Ultra Cruzeiro','Mirabell','Rosa Sharon','Ultra Asa Sul'];
+const ITENS_DEFAULT={
+  'Limpeza':['Detergente (L)','Desinfetante (L)','Água sanitária (L)','Sabão em pó (kg)','Álcool 70% (L)','Cera líquida (L)','Limpa vidros (L)','Limpa inox (L)','Lustra móveis (L)','Pano de chão','Pano multiuso','Esponja dupla face','Esponja de aço','Vassoura','Rodo','Rodo cabo longo','Mop','Balde','Pulverizador vazio','Escova de vaso','Desentupidor','Saco de lixo 100L','Saco de lixo 60L','Saco de lixo 20L'],
+  'EPI':['Luva nitrílica P','Luva nitrílica M','Luva nitrílica G','Luva de borracha P','Luva de borracha M','Luva de borracha G','Luva de jardinagem','Máscara descartável','Óculos de proteção','Bota PVC 39','Bota PVC 40','Bota PVC 41','Bota PVC 42','Bota PVC 43','Avental impermeável','Calça impermeável','Jaleco descartável','Protetor auricular','Protetor solar FPS50','Repelente']
+};
+
+function loadDB(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY))||{estoque:{},solicitacoes:[]}}catch{return{estoque:{},solicitacoes:[]}}}
+function saveDB(d){localStorage.setItem(STORAGE_KEY,JSON.stringify(d))}
+function loadContratos(){try{return JSON.parse(localStorage.getItem(CONTRATOS_KEY))||CONTRATOS_DEFAULT}catch{return CONTRATOS_DEFAULT}}
+function saveContratos(c){localStorage.setItem(CONTRATOS_KEY,JSON.stringify(c))}
+function loadItens(){try{return JSON.parse(localStorage.getItem(ITENS_KEY))||ITENS_DEFAULT}catch{return ITENS_DEFAULT}}
+function saveItens(i){localStorage.setItem(ITENS_KEY,JSON.stringify(i))}
+
+let db=loadDB();
+let CONTRATOS=loadContratos();
+let ITENS=loadItens();
+let logado=false;
+let pwInput='';
+let currentTab='painel';
+let filterContrato='Todos';
+let filterStatus='Todos';
+let editCat='Limpeza';
+let novoItem='';
+let novoContrato='';
+
+function showToast(msg,tipo='ok'){
+  const t=document.getElementById('toast');
+  t.className='toast toast-'+(tipo==='err'?'err':'ok');
+  t.textContent=msg;t.style.display='block';
+  setTimeout(()=>t.style.display='none',3000);
+}
+
+function pendentes(){return db.solicitacoes.filter(s=>s.status==='Pendente').length}
+function enviados(){return db.solicitacoes.filter(s=>s.status==='Enviado'&&!s.confirmacaoColaborador).length}
+
+function render(){
+  document.getElementById('root').innerHTML=logado?buildGestor():buildLogin();
+  bindEvents();
+}
+
+function buildLogin(){return`
+<div class="login-box">
+  <h2>Painel do gestor</h2>
+  <p>Adelphos Soluções e Serviços</p>
+  <div class="gap">
+    <div>
+      <label>Senha de acesso</label>
+      <input id="pw-input" type="password" placeholder="Digite a senha" value="${pwInput}"/>
+    </div>
+    <button class="btn btn-primary" onclick="fazerLogin()">Entrar</button>
+    <p style="font-size:12px;color:#aaa;text-align:center">Senha padrão: adelphos2025</p>
+  </div>
+</div>`}
+
+function buildGestor(){
+  const tabs=[
+    {id:'painel',label:'Painel'},
+    {id:'solicitacoes',label:`Solicitações${pendentes()>0?'<span class="notif-dot"></span>':''}`,raw:true},
+    {id:'estoque',label:'Estoque'},
+    {id:'entregas',label:`Entregas${enviados()>0?'<span class="notif-dot"></span>':''}`,raw:true},
+    {id:'relatorio',label:'Relatório'},
+    {id:'configuracoes',label:'Config'}
+  ];
+  return`
+<div class="header">
+  <div class="header-left">
+    <span class="header-logo">Adelphos — Gestor</span>
+    <span class="header-title">Painel de controle</span>
+  </div>
+  <button class="btn btn-sm" style="width:auto;background:#f0f0ee;color:#555;border:none" onclick="sair()">Sair</button>
+</div>
+<div class="container">
+  <div class="tabs">
+    ${tabs.map(t=>`<button class="tab${currentTab===t.id?' active':''}" onclick="setTab('${t.id}')">${t.raw?t.label:t.label}</button>`).join('')}
+  </div>
+  ${currentTab==='painel'?buildPainel():''}
+  ${currentTab==='solicitacoes'?buildSolicitacoes():''}
+  ${currentTab==='estoque'?buildEstoque():''}
+  ${currentTab==='entregas'?buildEntregas():''}
+  ${currentTab==='relatorio'?buildRelatorio():''}
+  ${currentTab==='configuracoes'?buildConfiguracoes():''}
+</div>`
+}
+
+function buildPainel(){
+  const totalItens=Object.keys(db.estoque).length;
+  const itensLow=Object.values(db.estoque).filter(v=>v.qtd<=2).length;
+  return`
+  <div class="metric-grid">
+    <div class="metric"><div class="metric-label">Contratos</div><div class="metric-val" style="color:#185FA5">${CONTRATOS.length}</div></div>
+    <div class="metric"><div class="metric-label">Solicitações pendentes</div><div class="metric-val" style="color:#BA7517">${pendentes()}</div></div>
+    <div class="metric"><div class="metric-label">Itens em estoque</div><div class="metric-val" style="color:#534AB7">${totalItens}</div></div>
+    <div class="metric"><div class="metric-label">Estoque crítico (≤2)</div><div class="metric-val" style="color:#A32D2D">${itensLow}</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Últimas solicitações</div>
+    ${db.solicitacoes.slice(0,5).map(s=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f5f5f3">
+      <div>
+        <div style="font-size:14px;font-weight:500">${s.item}</div>
+        <div style="font-size:12px;color:#888">${s.contrato} · ${s.colaborador}</div>
+      </div>
+      <span class="badge badge-${s.status==='Pendente'?'pendente':s.status==='Em andamento'?'andamento':s.status==='Enviado'?'enviado':'confirmado'}">${s.status}</span>
+    </div>`).join('')||'<p style="color:#aaa;font-size:14px;text-align:center;padding:16px 0">Nenhuma solicitação ainda.</p>'}
+  </div>
+  ${itensLow>0?`
+  <div class="card">
+    <div class="card-title">⚠ Estoque crítico</div>
+    ${Object.entries(db.estoque).filter(([,v])=>v.qtd<=2).map(([k,v])=>{
+      const [contrato,,item]=k.split('||');
+      return`<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #f5f5f3;font-size:14px">
+        <span>${item} <span style="color:#888;font-size:12px">· ${contrato}</span></span>
+        <span class="alerta-low">${v.qtd} un</span>
+      </div>`;
+    }).join('')}
+  </div>`:''}
+  `
+}
+
+function buildSolicitacoes(){
+  const sols=db.solicitacoes.filter(s=>
+    (filterContrato==='Todos'||s.contrato===filterContrato)&&
+    (filterStatus==='Todos'||s.status===filterStatus)
+  );
+  return`
+  <div class="filtros">
+    <select id="f-contrato" onchange="setFilter('contrato',this.value)">
+      <option>Todos</option>${CONTRATOS.map(c=>`<option${filterContrato===c?' selected':''}>${c}</option>`).join('')}
+    </select>
+    <select id="f-status" onchange="setFilter('status',this.value)">
+      <option>Todos</option>
+      ${['Pendente','Em andamento','Enviado','Confirmado'].map(s=>`<option${filterStatus===s?' selected':''}>${s}</option>`).join('')}
+    </select>
+  </div>
+  ${sols.length===0?'<div class="card" style="text-align:center;color:#aaa;padding:32px">Nenhuma solicitação.</div>':''}
+  ${sols.map(s=>`
+  <div class="sol-card">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start">
+      <div>
+        <strong style="font-size:15px">${s.item}</strong>
+        <div class="sol-meta">${s.contrato} · ${s.colaborador}</div>
+        <div class="sol-meta">Qtd: ${s.qtd} · ${s.categoria} · ${s.data}</div>
+        ${s.obs?`<div class="sol-meta" style="font-style:italic">"${s.obs}"</div>`:''}
+        ${s.confirmacaoColaborador?`<div class="confirm-info">✓ Recebido por ${s.confirmadoPor||s.colaborador} em ${s.confirmacaoColaborador}</div>`:''}
+      </div>
+      <span class="badge badge-${s.status==='Pendente'?'pendente':s.status==='Em andamento'?'andamento':s.status==='Enviado'?'enviado':'confirmado'}">${s.status}</span>
+    </div>
+    <div class="status-btns">
+      ${['Pendente','Em andamento','Enviado'].map(st=>`
+      <button class="status-btn${s.status===st?' active-'+st.toLowerCase().replace(' ','-'):''}" onclick="atualizarStatus(${s.id},'${st}')">${st}</button>`).join('')}
+    </div>
+  </div>`).join('')}
+  `
+}
+
+function buildEstoque(){
+  return`
+  ${CONTRATOS.map(contrato=>{
+    const itensDoContrato=Object.entries(db.estoque).filter(([k])=>k.startsWith(contrato+'||'));
+    return`<div class="card">
+      <div class="card-title">${contrato} <span style="font-weight:400;color:#aaa">(${itensDoContrato.length} itens)</span></div>
+      ${itensDoContrato.length===0?'<p style="color:#aaa;font-size:13px">Sem registros de estoque.</p>':''}
+      ${Object.keys(ITENS).map(cat=>{
+        const itenscat=itensDoContrato.filter(([k])=>k.split('||')[1]===cat);
+        if(itenscat.length===0)return'';
+        return`<div style="margin-bottom:8px">
+          <div style="font-size:12px;font-weight:600;color:#888;text-transform:uppercase;margin-bottom:6px">${cat}</div>
+          ${itenscat.map(([k,v])=>`
+          <div class="item-row">
+            <span style="flex:1;font-size:14px">${k.split('||')[2]}</span>
+            <span class="${v.qtd<=2?'alerta-low':''}" style="font-size:14px;font-weight:500">${v.qtd} un</span>
+            <span style="font-size:11px;color:#aaa;margin-left:8px">${v.data}</span>
+          </div>`).join('')}
+        </div>`;
+      }).join('')}
+    </div>`;
+  }).join('')}
+  `
+}
+
+function buildEntregas(){
+  const enviadas=db.solicitacoes.filter(s=>s.status==='Enviado');
+  const confirmadas=db.solicitacoes.filter(s=>s.status==='Confirmado').slice(0,10);
+  return`
+  <div class="card">
+    <div class="card-title">Aguardando confirmação do colaborador (${enviadas.length})</div>
+    ${enviadas.length===0?'<p style="color:#aaa;font-size:13px;text-align:center;padding:12px 0">Nenhuma entrega pendente.</p>':''}
+    ${enviadas.map(s=>`
+    <div class="sol-card" style="margin-bottom:8px">
+      <div style="display:flex;justify-content:space-between">
+        <div>
+          <strong style="font-size:14px">${s.item}</strong>
+          <div class="sol-meta">${s.contrato} · ${s.colaborador} · Qtd: ${s.qtd}</div>
+          <div class="sol-meta">Enviado em ${s.data}</div>
+        </div>
+        <span class="badge badge-enviado">Enviado</span>
+      </div>
+    </div>`).join('')}
+  </div>
+  <div class="card">
+    <div class="card-title">Entregas confirmadas recentes</div>
+    ${confirmadas.length===0?'<p style="color:#aaa;font-size:13px">Nenhuma entrega confirmada ainda.</p>':''}
+    ${confirmadas.map(s=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f5f5f3">
+      <div>
+        <div style="font-size:14px;font-weight:500">${s.item}</div>
+        <div style="font-size:12px;color:#888">${s.contrato} · ${s.confirmadoPor||s.colaborador}</div>
+        <div style="font-size:12px;color:#3B6D11">✓ ${s.confirmacaoColaborador}</div>
+      </div>
+      <span style="font-size:13px;font-weight:500">${s.qtd} un</span>
+    </div>`).join('')}
+  </div>
+  `
+}
+
+function buildRelatorio(){
+  const meses={};
+  db.solicitacoes.forEach(s=>{
+    const partes=s.data.split('/');
+    if(partes.length>=2){const mes=partes[1]+'/'+partes[2]?.split(' ')[0];if(!meses[mes])meses[mes]=[];meses[mes].push(s);}
+  });
+  const topItens={};
+  db.solicitacoes.forEach(s=>{topItens[s.item]=(topItens[s.item]||0)+1});
+  const top5=Object.entries(topItens).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const topContratos={};
+  db.solicitacoes.forEach(s=>{topContratos[s.contrato]=(topContratos[s.contrato]||0)+1});
+  const topC=Object.entries(topContratos).sort((a,b)=>b[1]-a[1]);
+  return`
+  <div class="card">
+    <div class="card-title">Resumo geral</div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;justify-content:space-between;font-size:14px"><span>Total de solicitações</span><strong>${db.solicitacoes.length}</strong></div>
+      <div style="display:flex;justify-content:space-between;font-size:14px"><span>Confirmadas</span><strong style="color:#3B6D11">${db.solicitacoes.filter(s=>s.status==='Confirmado').length}</strong></div>
+      <div style="display:flex;justify-content:space-between;font-size:14px"><span>Pendentes</span><strong style="color:#BA7517">${pendentes()}</strong></div>
+      <div style="display:flex;justify-content:space-between;font-size:14px"><span>Itens de estoque registrados</span><strong>${Object.keys(db.estoque).length}</strong></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Top 5 itens mais solicitados</div>
+    ${top5.length===0?'<p style="color:#aaa;font-size:13px">Sem dados ainda.</p>':''}
+    ${top5.map(([item,qtd],i)=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #f5f5f3;font-size:14px">
+      <span>${i+1}. ${item}</span>
+      <span style="font-weight:600;color:#185FA5">${qtd}x</span>
+    </div>`).join('')}
+  </div>
+  <div class="card">
+    <div class="card-title">Solicitações por contrato</div>
+    ${topC.length===0?'<p style="color:#aaa;font-size:13px">Sem dados ainda.</p>':''}
+    ${topC.map(([contrato,qtd])=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #f5f5f3;font-size:14px">
+      <span>${contrato}</span>
+      <span style="font-weight:600;color:#534AB7">${qtd}</span>
+    </div>`).join('')}
+  </div>
+  `
+}
+
+function buildConfiguracoes(){
+  return`
+  <div class="card">
+    <div class="card-title">Contratos</div>
+    ${CONTRATOS.map((c,i)=>`
+    <div class="edit-row">
+      <input type="text" value="${c}" onchange="editContrato(${i},this.value)"/>
+      <button class="del-btn" onclick="delContrato(${i})">×</button>
+    </div>`).join('')}
+    <div class="add-row">
+      <input type="text" id="novo-contrato" placeholder="Novo contrato..."/>
+      <button class="btn btn-primary btn-sm" onclick="addContrato()">+ Adicionar</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Itens por categoria</div>
+    <div class="filtros" style="margin-bottom:14px">
+      ${Object.keys(ITENS).map(c=>`<button class="tab${editCat===c?' active':''}" onclick="setEditCat('${c}')">${c}</button>`).join('')}
+    </div>
+    <button class="btn btn-purple btn-sm" style="margin-bottom:12px" onclick="addCat()">+ Nova categoria</button>
+    ${(ITENS[editCat]||[]).map((item,i)=>`
+    <div class="edit-row">
+      <input type="text" value="${item}" onchange="editItem('${editCat}',${i},this.value)"/>
+      <button class="del-btn" onclick="delItem('${editCat}',${i})">×</button>
+    </div>`).join('')}
+    <div class="add-row">
+      <input type="text" id="novo-item" placeholder="Novo item..."/>
+      <button class="btn btn-primary btn-sm" onclick="addItem('${editCat}')">+ Adicionar</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Senha de acesso</div>
+    <div class="gap">
+      <input type="password" id="nova-senha" placeholder="Nova senha"/>
+      <input type="password" id="conf-senha" placeholder="Confirmar senha"/>
+      <button class="btn btn-primary" onclick="trocarSenha()">Salvar nova senha</button>
+    </div>
+  </div>
+  `
+}
+
+function bindEvents(){
+  const pw=document.getElementById('pw-input');
+  if(pw){pw.addEventListener('input',e=>{pwInput=e.target.value});pw.addEventListener('keydown',e=>{if(e.key==='Enter')fazerLogin()});}
+}
+
+function fazerLogin(){
+  const senha=localStorage.getItem('adelphos_senha')||'adelphos2025';
+  if(pwInput===senha){logado=true;render()}else showToast('Senha incorreta.','err');
+}
+function sair(){logado=false;pwInput='';render()}
+function setTab(t){currentTab=t;render()}
+function setFilter(tipo,val){if(tipo==='contrato')filterContrato=val;else filterStatus=val;render()}
+function setEditCat(c){editCat=c;render()}
+
+function atualizarStatus(id,status){
+  const idx=db.solicitacoes.findIndex(s=>s.id===id);
+  if(idx===-1)return;
+  db.solicitacoes[idx].status=status;
+  saveDB(db);showToast('Status atualizado.');render();
+}
+
+function editContrato(i,val){CONTRATOS[i]=val;saveContratos(CONTRATOS)}
+function delContrato(i){if(!confirm('Remover contrato?'))return;CONTRATOS.splice(i,1);saveContratos(CONTRATOS);render()}
+function addContrato(){
+  const v=document.getElementById('novo-contrato').value.trim();
+  if(!v)return showToast('Informe o nome do contrato.','err');
+  CONTRATOS.push(v);saveContratos(CONTRATOS);render();showToast('Contrato adicionado.');
+}
+
+function editItem(cat,i,val){ITENS[cat][i]=val;saveItens(ITENS)}
+function delItem(cat,i){if(!confirm('Remover item?'))return;ITENS[cat].splice(i,1);saveItens(ITENS);render()}
+function addItem(cat){
+  const v=document.getElementById('novo-item').value.trim();
+  if(!v)return showToast('Informe o nome do item.','err');
+  if(!ITENS[cat])ITENS[cat]=[];
+  ITENS[cat].push(v);saveItens(ITENS);render();showToast('Item adicionado.');
+}
+function addCat(){
+  const nome=prompt('Nome da nova categoria:');
+  if(!nome||!nome.trim())return;
+  if(ITENS[nome.trim()])return showToast('Categoria já existe.','err');
+  ITENS[nome.trim()]=[];saveItens(ITENS);editCat=nome.trim();render();showToast('Categoria criada.');
+}
+
+function trocarSenha(){
+  const ns=document.getElementById('nova-senha').value;
+  const cs=document.getElementById('conf-senha').value;
+  if(!ns)return showToast('Informe a nova senha.','err');
+  if(ns!==cs)return showToast('Senhas não conferem.','err');
+  if(ns.length<6)return showToast('Mínimo 6 caracteres.','err');
+  localStorage.setItem('adelphos_senha',ns);showToast('Senha alterada com sucesso!');
+}
+
+render();
+</script>
+</body>
+</html>

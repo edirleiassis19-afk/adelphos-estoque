@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Adelphos — Colaborador</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f5f3;color:#1a1a1a;min-height:100vh;padding-bottom:40px}
+.header{background:#fff;border-bottom:1px solid #e5e5e3;padding:16px;text-align:center;position:sticky;top:0;z-index:10}
+.header-logo{font-size:13px;color:#888;margin-bottom:2px}
+.header-title{font-size:18px;font-weight:600;color:#1a1a1a}
+.container{max-width:480px;margin:0 auto;padding:16px}
+.card{background:#fff;border:1px solid #e5e5e3;border-radius:12px;padding:16px;margin-bottom:14px}
+.card-title{font-size:13px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px}
+label{font-size:14px;color:#555;display:block;margin-bottom:5px}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid #ddd;border-radius:8px;font-size:15px;color:#1a1a1a;background:#fff;outline:none;transition:border .2s}
+input:focus,select:focus,textarea:focus{border-color:#185FA5}
+textarea{resize:none;height:72px}
+.btn{width:100%;padding:12px;border:none;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer;transition:opacity .2s}
+.btn:active{opacity:.85}
+.btn-primary{background:#185FA5;color:#fff}
+.btn-success{background:#3B6D11;color:#fff}
+.btn-secondary{background:#f0f0ee;color:#444}
+.tabs{display:flex;gap:8px;margin-bottom:16px}
+.tab{flex:1;padding:10px 0;border:1px solid #ddd;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;background:#fff;color:#888;transition:all .2s}
+.tab.active{background:#185FA5;color:#fff;border-color:#185FA5}
+.cat-tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.cat-tab{padding:7px 14px;border:1px solid #ddd;border-radius:20px;font-size:13px;cursor:pointer;background:#fff;color:#888}
+.cat-tab.active{background:#185FA5;color:#fff;border-color:#185FA5}
+.item-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #f0f0ee}
+.item-row:last-child{border-bottom:none}
+.item-name{flex:1;font-size:14px}
+.item-qty{width:72px;text-align:center}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600}
+.badge-pendente{background:#FAEEDA;color:#BA7517}
+.badge-andamento{background:#E6F1FB;color:#185FA5}
+.badge-enviado{background:#EDE9FE;color:#534AB7}
+.badge-confirmado{background:#EAF3DE;color:#3B6D11}
+.sol-card{background:#fafaf8;border:1px solid #e5e5e3;border-radius:8px;padding:12px;margin-bottom:8px}
+.sol-meta{font-size:12px;color:#888;margin-top:4px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:12px 20px;border-radius:10px;font-size:14px;font-weight:500;z-index:999;min-width:240px;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.12)}
+.toast-ok{background:#EAF3DE;color:#3B6D11}
+.toast-err{background:#FCEBEB;color:#A32D2D}
+.alerta-receb{background:#EDE9FE;border:1px solid #AFA9EC;border-radius:8px;padding:12px;margin-bottom:10px}
+.alerta-receb p{font-size:14px;color:#3C3489;font-weight:500;margin-bottom:8px}
+.gap{display:flex;flex-direction:column;gap:10px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.section-label{font-size:12px;color:#888;font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;margin-top:4px}
+hr{border:none;border-top:1px solid #f0f0ee;margin:12px 0}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-logo">Adelphos Soluções e Serviços</div>
+  <div class="header-title">Controle de Estoque</div>
+</div>
+<div class="container">
+  <div id="app"></div>
+</div>
+<div id="toast" class="toast" style="display:none"></div>
+
+<script>
+const STORAGE_KEY = 'adelphos_v2';
+const CONTRATOS_KEY = 'adelphos_contratos';
+const ITENS_KEY = 'adelphos_itens';
+
+const CONTRATOS_DEFAULT = ['Ultra Ceilândia','Ultra Cruzeiro','Mirabell','Rosa Sharon','Ultra Asa Sul'];
+const ITENS_DEFAULT = {
+  'Limpeza': ['Detergente (L)','Desinfetante (L)','Água sanitária (L)','Sabão em pó (kg)','Álcool 70% (L)','Cera líquida (L)','Limpa vidros (L)','Limpa inox (L)','Lustra móveis (L)','Pano de chão','Pano multiuso','Esponja dupla face','Esponja de aço','Vassoura','Rodo','Rodo cabo longo','Mop','Balde','Pulverizador vazio','Escova de vaso','Desentupidor','Saco de lixo 100L','Saco de lixo 60L','Saco de lixo 20L'],
+  'EPI': ['Luva nitrílica P','Luva nitrílica M','Luva nitrílica G','Luva de borracha P','Luva de borracha M','Luva de borracha G','Luva de jardinagem','Máscara descartável','Óculos de proteção','Bota PVC 39','Bota PVC 40','Bota PVC 41','Bota PVC 42','Bota PVC 43','Avental impermeável','Calça impermeável','Jaleco descartável','Protetor auricular','Protetor solar FPS50','Repelente']
+};
+
+function loadDB(){ try{return JSON.parse(localStorage.getItem(STORAGE_KEY))||{estoque:{},solicitacoes:[]}}catch{return{estoque:{},solicitacoes:[]}} }
+function saveDB(d){ localStorage.setItem(STORAGE_KEY,JSON.stringify(d)) }
+function loadContratos(){ try{return JSON.parse(localStorage.getItem(CONTRATOS_KEY))||CONTRATOS_DEFAULT}catch{return CONTRATOS_DEFAULT} }
+function loadItens(){ try{return JSON.parse(localStorage.getItem(ITENS_KEY))||ITENS_DEFAULT}catch{return ITENS_DEFAULT} }
+
+let db = loadDB();
+let CONTRATOS = loadContratos();
+let ITENS = loadItens();
+let colaborador = {nome:'',contrato:''};
+let currentTab = 'estoque';
+let currentCat = 'Limpeza';
+let qtds = {};
+let solForm = {categoria:'Limpeza',item:'',qtd:1,obs:''};
+
+function showToast(msg,tipo='ok'){
+  const t=document.getElementById('toast');
+  t.className='toast toast-'+(tipo==='err'?'err':'ok');
+  t.textContent=msg;t.style.display='block';
+  setTimeout(()=>t.style.display='none',3000);
+}
+
+function pendentesRecebimento(){
+  if(!colaborador.contrato) return [];
+  return db.solicitacoes.filter(s=>s.contrato===colaborador.contrato&&s.status==='Enviado'&&!s.confirmacaoColaborador);
+}
+
+function render(){
+  document.getElementById('app').innerHTML = buildHTML();
+  bindEvents();
+}
+
+function buildHTML(){
+  return `
+  <div class="card" style="margin-top:8px">
+    <div class="card-title">Identificação</div>
+    <div class="gap">
+      <div>
+        <label>Seu nome</label>
+        <input id="inp-nome" type="text" placeholder="Digite seu nome" value="${colaborador.nome}"/>
+      </div>
+      <div>
+        <label>Contrato / Unidade</label>
+        <select id="inp-contrato">
+          <option value="">Selecione</option>
+          ${CONTRATOS.map(c=>`<option value="${c}"${colaborador.contrato===c?' selected':''}>${c}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+  </div>
+
+  ${pendentesRecebimento().length>0?`
+  <div class="alerta-receb">
+    <p>📦 Você tem ${pendentesRecebimento().length} entrega(s) aguardando confirmação!</p>
+    <button class="btn btn-success" onclick="irParaRecebi()">Confirmar recebimento</button>
+  </div>`:''}
+
+  <div class="tabs">
+    <button class="tab${currentTab==='estoque'?' active':''}" onclick="setTab('estoque')">Estoque</button>
+    <button class="tab${currentTab==='solicitar'?' active':''}" onclick="setTab('solicitar')">Solicitar</button>
+    <button class="tab${currentTab==='historico'?' active':''}" onclick="setTab('historico')">Histórico</button>
+  </div>
+
+  ${currentTab==='estoque'?buildEstoque():''}
+  ${currentTab==='solicitar'?buildSolicitar():''}
+  ${currentTab==='historico'?buildHistorico():''}
+  `;
+}
+
+function buildEstoque(){
+  return `
+  <div class="cat-tabs">
+    ${Object.keys(ITENS).map(c=>`<button class="cat-tab${currentCat===c?' active':''}" onclick="setCat('${c}')">${c}</button>`).join('')}
+  </div>
+  <div class="card">
+    <div class="card-title">${currentCat} — quantidade atual</div>
+    ${(ITENS[currentCat]||[]).map(item=>{
+      const k=`${colaborador.contrato}||${currentCat}||${item}`;
+      const salvo=db.estoque[k];
+      return `<div class="item-row">
+        <span class="item-name">${item}</span>
+        <input class="item-qty" data-key="${k}" type="number" min="0" placeholder="${salvo?salvo.qtd:'0'}" value="${qtds[k]!==undefined?qtds[k]:''}"/>
+      </div>`;
+    }).join('')}
+    <div style="margin-top:14px">
+      <button class="btn btn-primary" onclick="salvarEstoque()">Salvar estoque</button>
+    </div>
+  </div>`;
+}
+
+function buildSolicitar(){
+  return `
+  <div class="card">
+    <div class="card-title">Nova solicitação de material</div>
+    <div class="gap">
+      <div>
+        <label>Categoria</label>
+        <select id="sol-cat" onchange="setSolCat(this.value)">
+          ${Object.keys(ITENS).map(c=>`<option${solForm.categoria===c?' selected':''}>${c}</option>`).join('')}
+        </select>
+      </div>
+      <div>
+        <label>Item</label>
+        <select id="sol-item">
+          <option value="">Selecione o item</option>
+          ${(ITENS[solForm.categoria]||[]).map(i=>`<option${solForm.item===i?' selected':''}>${i}</option>`).join('')}
+        </select>
+      </div>
+      <div>
+        <label>Quantidade</label>
+        <input id="sol-qtd" type="number" min="1" value="${solForm.qtd}"/>
+      </div>
+      <div>
+        <label>Observação (opcional)</label>
+        <textarea id="sol-obs" placeholder="Ex: urgente, substituição de peça quebrada...">${solForm.obs}</textarea>
+      </div>
+      <button class="btn btn-primary" onclick="enviarSolicitacao()">Enviar solicitação</button>
+    </div>
+  </div>`;
+}
+
+function buildHistorico(){
+  const minhas = db.solicitacoes.filter(s=>s.colaborador===colaborador.nome&&s.contrato===colaborador.contrato);
+  if(minhas.length===0) return `<div class="card" style="text-align:center;color:#888;padding:32px 16px">Nenhuma solicitação ainda.</div>`;
+  return `<div>
+    ${minhas.map(s=>`
+    <div class="sol-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div>
+          <strong style="font-size:14px">${s.item}</strong>
+          <div class="sol-meta">Qtd: ${s.qtd} · ${s.categoria}</div>
+          <div class="sol-meta">${s.data}</div>
+          ${s.confirmacaoColaborador?`<div class="sol-meta" style="color:#3B6D11">✓ Recebido em ${s.confirmacaoColaborador}</div>`:''}
+        </div>
+        <span class="badge badge-${s.status==='Pendente'?'pendente':s.status==='Em andamento'?'andamento':s.status==='Enviado'?'enviado':'confirmado'}">${s.status}</span>
+      </div>
+      ${s.status==='Enviado'&&!s.confirmacaoColaborador?`<button class="btn btn-success" style="margin-top:10px;padding:8px" onclick="confirmarRecebimento(${s.id})">Confirmar recebimento</button>`:''}
+    </div>`).join('')}
+  </div>`;
+}
+
+function bindEvents(){
+  const n=document.getElementById('inp-nome');
+  const c=document.getElementById('inp-contrato');
+  if(n) n.addEventListener('input',e=>{colaborador.nome=e.target.value});
+  if(c) c.addEventListener('change',e=>{colaborador.contrato=e.target.value;render()});
+  document.querySelectorAll('.item-qty').forEach(inp=>{
+    inp.addEventListener('input',e=>{qtds[e.target.dataset.key]=e.target.value});
+  });
+  const si=document.getElementById('sol-item');
+  if(si) si.addEventListener('change',e=>{solForm.item=e.target.value});
+  const sq=document.getElementById('sol-qtd');
+  if(sq) sq.addEventListener('input',e=>{solForm.qtd=Number(e.target.value)});
+  const so=document.getElementById('sol-obs');
+  if(so) so.addEventListener('input',e=>{solForm.obs=e.target.value});
+}
+
+function setTab(t){currentTab=t;render()}
+function setCat(c){currentCat=c;render()}
+function setSolCat(c){solForm.categoria=c;solForm.item='';render()}
+function irParaRecebi(){currentTab='historico';render()}
+
+function salvarEstoque(){
+  if(!colaborador.nome) return showToast('Informe seu nome.','err');
+  if(!colaborador.contrato) return showToast('Selecione o contrato.','err');
+  let count=0;
+  Object.entries(qtds).forEach(([k,v])=>{
+    if(v!==''){
+      db.estoque[k]={qtd:Number(v),colaborador:colaborador.nome,contrato:colaborador.contrato,data:new Date().toLocaleString('pt-BR')};
+      count++;
+    }
+  });
+  if(count===0) return showToast('Nenhuma quantidade informada.','err');
+  saveDB(db);qtds={};
+  showToast(`Estoque salvo — ${count} item(s) atualizado(s).`);
+  render();
+}
+
+function enviarSolicitacao(){
+  if(!colaborador.nome) return showToast('Informe seu nome.','err');
+  if(!colaborador.contrato) return showToast('Selecione o contrato.','err');
+  const item=document.getElementById('sol-item').value;
+  const qtd=Number(document.getElementById('sol-qtd').value);
+  const obs=document.getElementById('sol-obs').value;
+  const cat=document.getElementById('sol-cat').value;
+  if(!item) return showToast('Selecione um item.','err');
+  if(qtd<1) return showToast('Quantidade inválida.','err');
+  const sol={id:Date.now(),categoria:cat,item,qtd,obs,colaborador:colaborador.nome,contrato:colaborador.contrato,data:new Date().toLocaleString('pt-BR'),status:'Pendente'};
+  db.solicitacoes.unshift(sol);saveDB(db);
+  solForm={categoria:'Limpeza',item:'',qtd:1,obs:''};
+  showToast('Solicitação enviada!');currentTab='historico';render();
+}
+
+function confirmarRecebimento(id){
+  if(!colaborador.nome) return showToast('Informe seu nome primeiro.','err');
+  const idx=db.solicitacoes.findIndex(s=>s.id===id);
+  if(idx===-1) return;
+  db.solicitacoes[idx].confirmacaoColaborador=new Date().toLocaleString('pt-BR');
+  db.solicitacoes[idx].confirmadoPor=colaborador.nome;
+  db.solicitacoes[idx].status='Confirmado';
+  saveDB(db);showToast('Recebimento confirmado!');render();
+}
+
+render();
+</script>
+</body>
+</html>
